@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TableFlow — {% block title %}Restaurant Management{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if session.get('token') %}
+  <nav class="navbar">
+    <div class="nav-brand">TableFlow</div>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('menu') }}">Menu</a>
+      <a href="{{ url_for('orders') }}">All Orders</a>
+      <a href="{{ url_for('new_order') }}">New Order</a>
+      <span class="nav-user">{{ session.get('username', '') }}</span>
+      <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline">Logout</a>
+    </div>
+  </nav>
+  {% endif %}
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+  <div id="notification-toast" class="toast hidden"></div>
+
+  {% if session.get('token') %}
+  <script>
+    (function() {
+      var token = "{{ session.get('token', '') }}";
+      if (!token) return;
+      var ws = new WebSocket("ws://localhost:8000/ws/notifications?token=" + token);
+      ws.onmessage = function(event) {
+        var data = JSON.parse(event.data);
+        var toast = document.getElementById("notification-toast");
+        toast.textContent = data.title + ": " + data.message;
+        toast.classList.remove("hidden");
+        setTimeout(function() { toast.classList.add("hidden"); }, 5000);
+      };
+    })();
+  </script>
+  {% endif %}
+</body>
+</html>

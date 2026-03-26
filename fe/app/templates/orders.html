@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}All Orders{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>All Orders</h1>
+</div>
+
+{% if orders %}
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Table</th>
+      <th>Waiter</th>
+      <th>Status</th>
+      <th>Total</th>
+      <th>Created</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for o in orders %}
+    <tr>
+      <td>#{{ o.id }}</td>
+      <td>{{ o.table_number }}</td>
+      <td>{{ o.waiter_id }}</td>
+      <td><span class="badge badge-{{ o.status }}">{{ o.status }}</span></td>
+      <td>${{ "%.2f"|format(o.total_amount|float) }}</td>
+      <td>{{ o.created_at[:16] }}</td>
+      <td class="actions">
+        <form method="POST" action="{{ url_for('update_order_status', order_id=o.id) }}" class="inline-form">
+          <input type="hidden" name="status" value="preparing">
+          <button class="btn btn-sm btn-warning" type="submit">Preparing</button>
+        </form>
+        <form method="POST" action="{{ url_for('update_order_status', order_id=o.id) }}" class="inline-form">
+          <input type="hidden" name="status" value="ready">
+          <button class="btn btn-sm btn-info" type="submit">Ready</button>
+        </form>
+        <form method="POST" action="{{ url_for('update_order_status', order_id=o.id) }}" class="inline-form">
+          <input type="hidden" name="status" value="delivered">
+          <button class="btn btn-sm btn-success" type="submit">Delivered</button>
+        </form>
+        <form method="POST" action="{{ url_for('update_order_status', order_id=o.id) }}" class="inline-form">
+          <input type="hidden" name="status" value="cancelled">
+          <button class="btn btn-sm btn-danger" type="submit">Cancel</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-state">No orders found.</p>
+{% endif %}
+{% endblock %}
